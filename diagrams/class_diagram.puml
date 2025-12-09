@@ -1,0 +1,234 @@
+@startuml Learning Progress Tracker - Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+
+' ==================== MODEL LAYER ====================
+package "model" {
+
+    enum Category {
+        PROGRAMMING
+        MATHEMATICS
+        LANGUAGE
+        SCIENCE
+        OTHER
+        --
+        +getDisplayName(): String
+    }
+
+    class StudyTopic {
+        -id: String
+        -name: String
+        -category: Category
+        -goalHours: double
+        -completed: boolean
+        -createdDate: LocalDate
+        --
+        +StudyTopic(name: String, category: Category, goalHours: double)
+        +getId(): String
+        +getName(): String
+        +setName(name: String): void
+        +getCategory(): Category
+        +setCategory(category: Category): void
+        +getGoalHours(): double
+        +setGoalHours(goalHours: double): void
+        +isCompleted(): boolean
+        +setCompleted(completed: boolean): void
+        +getCreatedDate(): LocalDate
+        +toString(): String
+    }
+
+    class ProgressEntry {
+        -id: String
+        -topicId: String
+        -date: LocalDate
+        -hoursStudied: double
+        -notes: String
+        --
+        +ProgressEntry(topicId: String, hoursStudied: double, notes: String)
+        +getId(): String
+        +getTopicId(): String
+        +getDate(): LocalDate
+        +getHoursStudied(): double
+        +setHoursStudied(hours: double): void
+        +getNotes(): String
+        +setNotes(notes: String): void
+        +toString(): String
+    }
+
+    class DashboardData {
+        -totalTopics: int
+        -completedTopics: int
+        -activeTopics: int
+        -totalHoursStudied: double
+        -averageProgress: double
+        --
+        +DashboardData(totalTopics: int, completedTopics: int, activeTopics: int, totalHoursStudied: double, averageProgress: double)
+        +getTotalTopics(): int
+        +getCompletedTopics(): int
+        +getActiveTopics(): int
+        +getTotalHoursStudied(): double
+        +getAverageProgress(): double
+        +toString(): String
+    }
+}
+
+' ==================== SERVICE LAYER (INTERFACES) ====================
+package "service" {
+
+    interface ITopicService <<interface>> {
+        +addTopic(name: String, category: Category, goalHours: double): StudyTopic
+        +getTopic(id: String): StudyTopic
+        +getAllTopics(): List<StudyTopic>
+        +updateTopic(topic: StudyTopic): boolean
+        +deleteTopic(id: String): boolean
+        +markTopicCompleted(id: String): boolean
+    }
+
+    interface IProgressService <<interface>> {
+        +logProgress(topicId: String, hours: double, notes: String): ProgressEntry
+        +getProgressForTopic(topicId: String): List<ProgressEntry>
+        +getAllProgress(): List<ProgressEntry>
+        +getTotalHoursForTopic(topicId: String): double
+        +deleteProgress(id: String): boolean
+    }
+
+    interface IDashboardService <<interface>> {
+        +generateDashboard(): DashboardData
+        +getTopicProgress(topicId: String): double
+        +getDailyStudySummary(date: LocalDate): Map<String, Double>
+    }
+
+    class TopicService {
+        -topics: Map<String, StudyTopic>
+        -dataPersistence: IDataPersistence
+        --
+        +TopicService(dataPersistence: IDataPersistence)
+        +addTopic(name: String, category: Category, goalHours: double): StudyTopic
+        +getTopic(id: String): StudyTopic
+        +getAllTopics(): List<StudyTopic>
+        +updateTopic(topic: StudyTopic): boolean
+        +deleteTopic(id: String): boolean
+        +markTopicCompleted(id: String): boolean
+        -loadTopics(): void
+        -saveTopics(): void
+    }
+
+    class ProgressService {
+        -progressEntries: Map<String, ProgressEntry>
+        -dataPersistence: IDataPersistence
+        --
+        +ProgressService(dataPersistence: IDataPersistence)
+        +logProgress(topicId: String, hours: double, notes: String): ProgressEntry
+        +getProgressForTopic(topicId: String): List<ProgressEntry>
+        +getAllProgress(): List<ProgressEntry>
+        +getTotalHoursForTopic(topicId: String): double
+        +deleteProgress(id: String): boolean
+        -loadProgress(): void
+        -saveProgress(): void
+    }
+
+    class DashboardService {
+        -topicService: ITopicService
+        -progressService: IProgressService
+        --
+        +DashboardService(topicService: ITopicService, progressService: IProgressService)
+        +generateDashboard(): DashboardData
+        +getTopicProgress(topicId: String): double
+        +getDailyStudySummary(date: LocalDate): Map<String, Double>
+    }
+}
+
+' ==================== PERSISTENCE LAYER ====================
+package "persistence" {
+
+    interface IDataPersistence <<interface>> {
+        +saveTopics(topics: List<StudyTopic>): boolean
+        +loadTopics(): List<StudyTopic>
+        +saveProgress(entries: List<ProgressEntry>): boolean
+        +loadProgress(): List<ProgressEntry>
+    }
+
+    class JsonDataPersistence {
+        -topicsFilePath: String
+        -progressFilePath: String
+        --
+        +JsonDataPersistence(dataDirectory: String)
+        +saveTopics(topics: List<StudyTopic>): boolean
+        +loadTopics(): List<StudyTopic>
+        +saveProgress(entries: List<ProgressEntry>): boolean
+        +loadProgress(): List<ProgressEntry>
+        -ensureDirectoryExists(): void
+        -writeToFile(filePath: String, content: String): boolean
+        -readFromFile(filePath: String): String
+    }
+}
+
+' ==================== UI LAYER ====================
+package "ui" {
+
+    class ConsoleUI {
+        -topicService: ITopicService
+        -progressService: IProgressService
+        -dashboardService: IDashboardService
+        -scanner: Scanner
+        -running: boolean
+        --
+        +ConsoleUI(topicService: ITopicService, progressService: IProgressService, dashboardService: IDashboardService)
+        +start(): void
+        -displayMenu(): void
+        -handleUserChoice(choice: int): void
+        -addStudyTopic(): void
+        -logProgress(): void
+        -markTopicCompleted(): void
+        -viewDashboard(): void
+        -listAllTopics(): void
+        -selectTopic(): StudyTopic
+        -displayTopicProgress(topic: StudyTopic): void
+    }
+}
+
+' ==================== MAIN APPLICATION ====================
+class LearningTrackerApp {
+    --
+    +{static} main(args: String[]): void
+    -{static} initializeServices(): void
+}
+
+' ==================== RELATIONSHIPS ====================
+
+' Model relationships
+StudyTopic --> Category : uses
+
+' Service implementations
+TopicService ..|> ITopicService
+ProgressService ..|> IProgressService
+DashboardService ..|> IDashboardService
+
+' Persistence implementation
+JsonDataPersistence ..|> IDataPersistence
+
+' Service dependencies (Dependency Inversion)
+TopicService --> IDataPersistence : uses
+ProgressService --> IDataPersistence : uses
+DashboardService --> ITopicService : uses
+DashboardService --> IProgressService : uses
+
+' UI dependencies
+ConsoleUI --> ITopicService : uses
+ConsoleUI --> IProgressService : uses
+ConsoleUI --> IDashboardService : uses
+
+' Main app creates
+LearningTrackerApp ..> ConsoleUI : creates
+LearningTrackerApp ..> TopicService : creates
+LearningTrackerApp ..> ProgressService : creates
+LearningTrackerApp ..> DashboardService : creates
+LearningTrackerApp ..> JsonDataPersistence : creates
+
+' Model usage
+ITopicService ..> StudyTopic : manages
+IProgressService ..> ProgressEntry : manages
+IDashboardService ..> DashboardData : produces
+
+@enduml

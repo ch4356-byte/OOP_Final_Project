@@ -1,0 +1,57 @@
+@startuml UC04: View Dashboard Summary - Sequence Diagram
+
+title UC04: View Dashboard Summary
+
+actor User
+participant ":ConsoleUI" as UI
+participant ":DashboardService" as DS
+participant ":TopicService" as TS
+participant ":ProgressService" as PS
+participant ":DashboardData" as DD
+
+User -> UI : selectViewDashboard()
+activate UI
+
+UI -> DS : generateDashboard()
+activate DS
+
+DS -> TS : getAllTopics()
+activate TS
+TS --> DS : List<StudyTopic>
+deactivate TS
+
+DS -> DS : calculateTotalTopics(topics)
+DS -> DS : calculateCompletedTopics(topics)
+DS -> DS : calculateActiveTopics(topics)
+
+DS -> PS : getAllProgress()
+activate PS
+PS --> DS : List<ProgressEntry>
+deactivate PS
+
+DS -> DS : calculateTotalHours(progressEntries)
+
+loop for each topic in topics
+    DS -> PS : getTotalHoursForTopic(topic.getId())
+    activate PS
+    PS --> DS : hoursForTopic
+    deactivate PS
+    DS -> DS : calculateProgress(hoursForTopic, topic.getGoalHours())
+end
+
+DS -> DS : calculateAverageProgress()
+
+create DD
+DS -> DD : new DashboardData(total, completed, active, hours, avgProgress)
+activate DD
+DD --> DS : dashboardData
+deactivate DD
+
+DS --> UI : dashboardData
+deactivate DS
+
+UI -> UI : formatDashboard(dashboardData)
+UI --> User : displayDashboard(formattedOutput)
+deactivate UI
+
+@enduml

@@ -1,0 +1,59 @@
+@startuml UC06: Load Data - Sequence Diagram
+
+title UC06: Load Data
+
+actor User
+participant ":ConsoleUI" as UI
+participant ":TopicService" as TS
+participant ":ProgressService" as PS
+participant ":JsonDataPersistence" as JDP
+
+User -> UI : startApplication()
+activate UI
+
+UI --> User : displayMessage("Loading data...")
+
+UI -> TS : loadTopics()
+activate TS
+
+TS -> JDP : loadTopics()
+activate JDP
+JDP -> JDP : readFromFile(topicsFilePath)
+
+alt file exists
+    JDP -> JDP : parseJson(content)
+    JDP --> TS : List<StudyTopic>
+else file not found
+    JDP --> TS : emptyList()
+end
+deactivate JDP
+
+TS -> TS : populateTopicsMap(loadedTopics)
+TS --> UI : void
+deactivate TS
+
+UI -> PS : loadProgress()
+activate PS
+
+PS -> JDP : loadProgress()
+activate JDP
+JDP -> JDP : readFromFile(progressFilePath)
+
+alt file exists
+    JDP -> JDP : parseJson(content)
+    JDP --> PS : List<ProgressEntry>
+else file not found
+    JDP --> PS : emptyList()
+end
+deactivate JDP
+
+PS -> PS : populateProgressMap(loadedEntries)
+PS --> UI : void
+deactivate PS
+
+UI --> User : displaySuccess("Data loaded. Welcome back!")
+UI -> UI : displayMenu()
+
+deactivate UI
+
+@enduml

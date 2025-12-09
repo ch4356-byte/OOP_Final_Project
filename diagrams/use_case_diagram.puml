@@ -1,0 +1,40 @@
+@startuml Learning Progress Tracker - Use Case Diagram
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "User" as user
+
+rectangle "Learning Progress Tracker System" {
+    usecase "UC01: Add Study Topic" as UC01
+    usecase "UC02: Log Study Progress" as UC02
+    usecase "UC03: Mark Topic as Completed" as UC03
+    usecase "UC04: View Dashboard Summary" as UC04
+    usecase "UC05: Save Data" as UC05
+    usecase "UC06: Load Data" as UC06
+}
+
+user --> UC01
+user --> UC02
+user --> UC03
+user --> UC04
+user --> UC05
+user --> UC06
+
+' Relationships
+UC01 ..> UC05 : <<include>>
+UC02 ..> UC05 : <<include>>
+UC03 ..> UC05 : <<include>>
+UC04 <.. UC06 : <<extend>>
+
+note right of UC01
+  User creates a new study topic
+  with name, category, and goal hours
+end note
+
+note right of UC04
+  Dashboard shows total topics,
+  completed, active, and progress %
+end note
+
+@enduml

@@ -1,0 +1,45 @@
+@startuml UC01: Add Study Topic - Sequence Diagram
+
+title UC01: Add Study Topic
+
+actor User
+participant ":ConsoleUI" as UI
+participant ":TopicService" as TS
+participant ":StudyTopic" as ST
+participant ":JsonDataPersistence" as JDP
+
+User -> UI : selectAddTopic()
+activate UI
+
+UI -> UI : displayCategoryOptions()
+UI --> User : showCategories
+
+User -> UI : enterTopicDetails(name, category, goalHours)
+
+UI -> TS : addTopic(name, category, goalHours)
+activate TS
+
+create ST
+TS -> ST : new StudyTopic(name, category, goalHours)
+activate ST
+ST -> ST : generateId()
+ST -> ST : setCreatedDate(LocalDate.now())
+ST --> TS : topic
+deactivate ST
+
+TS -> TS : topics.put(topic.getId(), topic)
+
+TS -> JDP : saveTopics(topics.values())
+activate JDP
+JDP -> JDP : convertToJson(topics)
+JDP -> JDP : writeToFile(topicsFilePath, json)
+JDP --> TS : true
+deactivate JDP
+
+TS --> UI : topic
+deactivate TS
+
+UI --> User : displaySuccess("Topic added: " + topic.getName())
+deactivate UI
+
+@enduml
