@@ -32,6 +32,7 @@ public class MainGUI extends JFrame {
     private JList<String> lstTopics;
 
     // Progress Tab Components
+    private JComboBox<String> cmbSelectTopic;
     private JTextField txtHours;
     private JTextField txtNotes;
     private JButton btnLogProgress;
@@ -179,30 +180,34 @@ public class MainGUI extends JFrame {
         panel.setLayout(null);
 
         // Labels
-        JLabel lblSelectTopic = new JLabel("Select a topic from Topics tab first, then log progress here");
-        lblSelectTopic.setBounds(20, 10, 400, 25);
+        JLabel lblSelectTopic = new JLabel("Select Topic:");
+        lblSelectTopic.setBounds(20, 20, 100, 25);
         panel.add(lblSelectTopic);
 
         JLabel lblHours = new JLabel("Hours Studied:");
-        lblHours.setBounds(20, 45, 100, 25);
+        lblHours.setBounds(20, 55, 100, 25);
         panel.add(lblHours);
 
         JLabel lblNotes = new JLabel("Notes:");
-        lblNotes.setBounds(20, 80, 100, 25);
+        lblNotes.setBounds(20, 90, 100, 25);
         panel.add(lblNotes);
 
         // Input Fields
+        cmbSelectTopic = new JComboBox<String>();
+        cmbSelectTopic.setBounds(120, 20, 300, 25);
+        panel.add(cmbSelectTopic);
+
         txtHours = new JTextField();
-        txtHours.setBounds(120, 45, 100, 25);
+        txtHours.setBounds(120, 55, 100, 25);
         panel.add(txtHours);
 
         txtNotes = new JTextField();
-        txtNotes.setBounds(120, 80, 300, 25);
+        txtNotes.setBounds(120, 90, 300, 25);
         panel.add(txtNotes);
 
         // Buttons
         btnLogProgress = new JButton("Log Progress");
-        btnLogProgress.setBounds(450, 45, 130, 30);
+        btnLogProgress.setBounds(450, 55, 130, 30);
         btnLogProgress.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 logProgress();
@@ -211,7 +216,7 @@ public class MainGUI extends JFrame {
         panel.add(btnLogProgress);
 
         btnDeleteProgress = new JButton("Delete Entry");
-        btnDeleteProgress.setBounds(450, 80, 130, 30);
+        btnDeleteProgress.setBounds(450, 90, 130, 30);
         btnDeleteProgress.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 deleteProgress();
@@ -221,12 +226,12 @@ public class MainGUI extends JFrame {
 
         // Progress List
         JLabel lblProgressList = new JLabel("Progress History:");
-        lblProgressList.setBounds(20, 120, 150, 25);
+        lblProgressList.setBounds(20, 130, 150, 25);
         panel.add(lblProgressList);
 
         lstProgress = new JList<String>();
         JScrollPane scrollProgress = new JScrollPane(lstProgress);
-        scrollProgress.setBounds(20, 150, 600, 230);
+        scrollProgress.setBounds(20, 160, 600, 220);
         panel.add(scrollProgress);
 
         return panel;
@@ -321,6 +326,15 @@ public class MainGUI extends JFrame {
     // Topic Methods
     void loadTopics() {
         lstTopics.setModel(topicService.getTopicsModel());
+        refreshTopicDropdown();
+    }
+
+    void refreshTopicDropdown() {
+        cmbSelectTopic.removeAllItems();
+        DefaultListModel<String> model = topicService.getTopicsModel();
+        for (int i = 0; i < model.size(); i++) {
+            cmbSelectTopic.addItem(model.get(i));
+        }
     }
 
     void addTopic() {
@@ -394,9 +408,9 @@ public class MainGUI extends JFrame {
     }
 
     void logProgress() {
-        int topicIndex = lstTopics.getSelectedIndex();
+        int topicIndex = cmbSelectTopic.getSelectedIndex();
         if (topicIndex < 0) {
-            JOptionPane.showMessageDialog(this, "Please select a topic from the Topics tab first!");
+            JOptionPane.showMessageDialog(this, "Please select a topic!");
             return;
         }
 
