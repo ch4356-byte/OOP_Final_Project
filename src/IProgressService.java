@@ -7,4 +7,6 @@ public interface IProgressService {
     DefaultListModel<String> getProgressForTopic(String topicId);
     double getTotalHoursForTopic(String topicId);
     double getTotalHours();
+    void saveNow();
+    void reloadFromFile();
 }

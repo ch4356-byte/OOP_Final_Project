@@ -73,7 +73,7 @@ public class MainGUI extends JFrame {
 
         setTitle("Learning Progress Tracker");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setBounds(100, 100, 700, 500);
+        setBounds(100, 100, 800, 600);
         contentPane = new JPanel();
         contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
         setContentPane(contentPane);
@@ -81,7 +81,7 @@ public class MainGUI extends JFrame {
 
         // Create Tabbed Pane
         JTabbedPane tabbedPane = new JTabbedPane();
-        tabbedPane.setBounds(10, 10, 665, 440);
+        tabbedPane.setBounds(10, 10, 765, 540);
         contentPane.add(tabbedPane);
 
         // Create Tabs
@@ -243,66 +243,66 @@ public class MainGUI extends JFrame {
 
         // Title
         JLabel lblTitle = new JLabel("DASHBOARD SUMMARY");
-        lblTitle.setFont(new Font("Arial", Font.BOLD, 18));
-        lblTitle.setBounds(220, 20, 250, 30);
+        lblTitle.setFont(new Font("Arial", Font.BOLD, 20));
+        lblTitle.setBounds(280, 20, 250, 35);
         panel.add(lblTitle);
 
         // Stats Labels
         JLabel lblTotal = new JLabel("Total Topics:");
         lblTotal.setFont(new Font("Arial", Font.BOLD, 14));
-        lblTotal.setBounds(50, 80, 150, 25);
+        lblTotal.setBounds(100, 80, 150, 25);
         panel.add(lblTotal);
 
         lblTotalTopics = new JLabel("0");
         lblTotalTopics.setFont(new Font("Arial", Font.PLAIN, 14));
-        lblTotalTopics.setBounds(200, 80, 100, 25);
+        lblTotalTopics.setBounds(260, 80, 100, 25);
         panel.add(lblTotalTopics);
 
         JLabel lblCompleted = new JLabel("Completed Topics:");
         lblCompleted.setFont(new Font("Arial", Font.BOLD, 14));
-        lblCompleted.setBounds(50, 120, 150, 25);
+        lblCompleted.setBounds(100, 120, 150, 25);
         panel.add(lblCompleted);
 
         lblCompletedTopics = new JLabel("0");
         lblCompletedTopics.setFont(new Font("Arial", Font.PLAIN, 14));
         lblCompletedTopics.setForeground(new Color(0, 128, 0));
-        lblCompletedTopics.setBounds(200, 120, 100, 25);
+        lblCompletedTopics.setBounds(260, 120, 100, 25);
         panel.add(lblCompletedTopics);
 
         JLabel lblActive = new JLabel("Active Topics:");
         lblActive.setFont(new Font("Arial", Font.BOLD, 14));
-        lblActive.setBounds(50, 160, 150, 25);
+        lblActive.setBounds(100, 160, 150, 25);
         panel.add(lblActive);
 
         lblActiveTopics = new JLabel("0");
         lblActiveTopics.setFont(new Font("Arial", Font.PLAIN, 14));
         lblActiveTopics.setForeground(new Color(0, 0, 200));
-        lblActiveTopics.setBounds(200, 160, 100, 25);
+        lblActiveTopics.setBounds(260, 160, 100, 25);
         panel.add(lblActiveTopics);
 
         JLabel lblHours = new JLabel("Total Hours Studied:");
         lblHours.setFont(new Font("Arial", Font.BOLD, 14));
-        lblHours.setBounds(50, 200, 150, 25);
+        lblHours.setBounds(100, 200, 150, 25);
         panel.add(lblHours);
 
         lblTotalHours = new JLabel("0.0");
         lblTotalHours.setFont(new Font("Arial", Font.PLAIN, 14));
-        lblTotalHours.setBounds(200, 200, 100, 25);
+        lblTotalHours.setBounds(260, 200, 100, 25);
         panel.add(lblTotalHours);
 
         JLabel lblAvg = new JLabel("Average Progress:");
         lblAvg.setFont(new Font("Arial", Font.BOLD, 14));
-        lblAvg.setBounds(50, 240, 150, 25);
+        lblAvg.setBounds(100, 240, 150, 25);
         panel.add(lblAvg);
 
         lblAvgProgress = new JLabel("0.0%");
         lblAvgProgress.setFont(new Font("Arial", Font.PLAIN, 14));
-        lblAvgProgress.setBounds(200, 240, 100, 25);
+        lblAvgProgress.setBounds(260, 240, 100, 25);
         panel.add(lblAvgProgress);
 
-        // Refresh Button
+        // Buttons - Better centered and spaced
         btnRefresh = new JButton("Refresh Dashboard");
-        btnRefresh.setBounds(220, 300, 150, 35);
+        btnRefresh.setBounds(280, 300, 180, 35);
         btnRefresh.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 updateDashboard();
@@ -310,9 +310,29 @@ public class MainGUI extends JFrame {
         });
         panel.add(btnRefresh);
 
+        // Save All Button
+        JButton btnSaveAll = new JButton("Save All");
+        btnSaveAll.setBounds(280, 345, 180, 35);
+        btnSaveAll.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                saveAll();
+            }
+        });
+        panel.add(btnSaveAll);
+
+        // Reload Button
+        JButton btnReload = new JButton("Reload Data");
+        btnReload.setBounds(280, 390, 180, 35);
+        btnReload.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                reloadData();
+            }
+        });
+        panel.add(btnReload);
+
         // Exit Button
         JButton btnExit = new JButton("Exit");
-        btnExit.setBounds(220, 350, 150, 35);
+        btnExit.setBounds(280, 435, 180, 35);
         btnExit.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 System.exit(0);
@@ -469,5 +489,27 @@ public class MainGUI extends JFrame {
         lblActiveTopics.setText(String.valueOf(dashboardService.getActiveTopics()));
         lblTotalHours.setText(String.format("%.1f", dashboardService.getTotalHoursStudied()));
         lblAvgProgress.setText(String.format("%.1f%%", dashboardService.getAverageProgress()));
+    }
+
+    void saveAll() {
+        topicService.saveNow();
+        progressService.saveNow();
+        JOptionPane.showMessageDialog(this, "All data saved successfully!");
+    }
+
+    void reloadData() {
+        int confirm = JOptionPane.showConfirmDialog(this,
+            "Reload data from file? Any unsaved changes will be lost.",
+            "Confirm Reload",
+            JOptionPane.YES_NO_OPTION);
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            topicService.reloadFromFile();
+            progressService.reloadFromFile();
+            loadTopics();
+            loadProgress();
+            updateDashboard();
+            JOptionPane.showMessageDialog(this, "Data reloaded successfully!");
+        }
     }
 }

@@ -65,12 +65,16 @@ public class StudyTopic {
     }
 
     public String toFileString() {
-        return id + "," + name + "," + category + "," + goalHours + "," + completed + "," + createdDate;
+        String safeName = name.replace(",", ";");
+        String safeCategory = category.replace(",", ";");
+        return id + "," + safeName + "," + safeCategory + "," + goalHours + "," + completed + "," + createdDate;
     }
 
     public static StudyTopic fromFileString(String line) {
         String[] parts = line.split(",");
-        return new StudyTopic(parts[0], parts[1], parts[2], Double.parseDouble(parts[3]),
+        String name = parts[1].replace(";", ",");
+        String category = parts[2].replace(";", ",");
+        return new StudyTopic(parts[0], name, category, Double.parseDouble(parts[3]),
                               Boolean.parseBoolean(parts[4]), parts[5]);
     }
 

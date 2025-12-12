@@ -82,4 +82,14 @@ public class TopicService implements ITopicService {
     public int getActiveCount() {
         return getTopicCount() - getCompletedCount();
     }
+
+    public void saveNow() {
+        saveTopics();
+    }
+
+    public void reloadFromFile() {
+        topics.clear();
+        topicsModel.clear();
+        loadTopics();
+    }
 }

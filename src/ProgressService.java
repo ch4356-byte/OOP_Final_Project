@@ -76,4 +76,14 @@ public class ProgressService implements IProgressService {
         }
         return total;
     }
+
+    public void saveNow() {
+        saveProgress();
+    }
+
+    public void reloadFromFile() {
+        entries.clear();
+        progressModel.clear();
+        loadProgress();
+    }
 }

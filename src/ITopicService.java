@@ -9,4 +9,6 @@ public interface ITopicService {
     int getTopicCount();
     int getCompletedCount();
     int getActiveCount();
+    void saveNow();
+    void reloadFromFile();
 }
